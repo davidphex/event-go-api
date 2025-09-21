@@ -3,3 +3,7 @@
 
 tmp
 bin
+
+# Test coverage reports
+coverage.out
+coverage.html
