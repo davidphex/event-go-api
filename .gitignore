@@ -1,2 +1,5 @@
 .envrc
 *.db
+
+tmp
+bin

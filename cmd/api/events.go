@@ -106,3 +106,140 @@ func (app *application) deleteEvent(c *gin.Context) {
 
 	c.Status(http.StatusNoContent)
 }
+
+func (app *application) addAttendeeToEvent(c *gin.Context) {
+	eventId, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid event ID"})
+		return
+	}
+
+	userId, err := strconv.Atoi(c.Param("userId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	existingEvent, err := app.models.Events.Get(eventId)
+	if existingEvent == nil || err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Event not found"})
+		return
+	}
+
+	userToAdd, err := app.models.Users.Get(userId)
+	if userToAdd == nil || err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+
+	existingAttendees, err := app.models.Attendees.GetByEventAndAttendee(existingEvent.Id, userToAdd.Id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to check existing attendees"})
+		return
+	}
+	if existingAttendees != nil {
+		c.JSON(http.StatusConflict, gin.H{"error": "User is already an attendee of this event"})
+		return
+	}
+
+	attendee := database.Attendee{
+		EventId: existingEvent.Id,
+		UserId:  userToAdd.Id,
+	}
+	_, err = app.models.Attendees.Insert(&attendee)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to add attendee to event"})
+		return
+	}
+
+	c.JSON(http.StatusCreated, attendee)
+}
+
+func (app *application) getEventAttendees(c *gin.Context) {
+	eventId, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid event ID"})
+		return
+	}
+
+	existingEvent, err := app.models.Events.Get(eventId)
+	if existingEvent == nil || err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Event not found"})
+		return
+	}
+
+	attendees, err := app.models.Attendees.GetAttendeesByEvent(eventId)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve attendees"})
+		return
+	}
+
+	c.JSON(http.StatusOK, attendees)
+}
+
+func (app *application) deleteAttendeeFromEvent(c *gin.Context) {
+	eventId, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid event ID"})
+		return
+	}
+
+	userId, err := strconv.Atoi(c.Param("userId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	existingEvent, err := app.models.Events.Get(eventId)
+	if existingEvent == nil || err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Event not found"})
+		return
+	}
+
+	userToRemove, err := app.models.Users.Get(userId)
+	if userToRemove == nil || err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+
+	existingAttendee, err := app.models.Attendees.GetByEventAndAttendee(existingEvent.Id, userToRemove.Id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to check existing attendees"})
+		return
+	}
+	if existingAttendee == nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Attendee not found for this event"})
+		return
+	}
+
+	err = app.models.Attendees.Delete(userId, eventId)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to remove attendee from event"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+
+}
+
+func (app *application) getEventsByAttendee(c *gin.Context) {
+	userId, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user ID"})
+		return
+	}
+
+	user, err := app.models.Users.Get(userId)
+	if user == nil || err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+
+	events, err := app.models.Attendees.GetEventsByAttendee(userId)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve events for attendee"})
+		return
+	}
+
+	c.JSON(http.StatusOK, events)
+}
