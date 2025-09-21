@@ -25,6 +25,16 @@ type loginResponse struct {
 	Token string `json:"token"`
 }
 
+// @Summary Register a new user
+// @Description Register a new user account with email, password, and name
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param user body registerRequest true "User registration details"
+// @Success 201 {object} map[string]string
+// @Failure 400 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/users [post]
 func (app *application) registerUser(c *gin.Context) {
 	var register registerRequest
 
@@ -56,6 +66,17 @@ func (app *application) registerUser(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"message": "User registered successfully"})
 }
 
+// @Summary Login user
+// @Description Authenticate user with email and password, returns JWT token
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param credentials body loginRequest true "User login credentials"
+// @Success 200 {object} loginResponse
+// @Failure 400 {object} map[string]string
+// @Failure 401 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/auth/login [post]
 func (app *application) loginUser(c *gin.Context) {
 	var login loginRequest
 

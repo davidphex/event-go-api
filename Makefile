@@ -45,6 +45,15 @@ format:
 	go fmt ./...
 	go mod tidy
 
+# Generate Swagger documentation
+swagger:
+	@echo "📚 Generating Swagger documentation..."
+	@if command -v swag >/dev/null 2>&1; then \
+		swag init --dir ./cmd/api --parseDependency --parseInternal --parseDepth 1; \
+	else \
+		echo "⚠️  swag not installed. Install with: go install github.com/swaggo/swag/cmd/swag@latest"; \
+	fi
+
 # Lint code (requires golangci-lint)
 lint:
 	@echo "🔍 Linting code..."
@@ -168,6 +177,7 @@ help:
 	@echo ""
 	@echo "Code Quality:"
 	@echo "  format       - Format code"
+	@echo "  swagger      - Generate Swagger documentation"
 	@echo "  lint         - Lint code (requires golangci-lint)"
 	@echo "  pre-commit   - Run format, lint, and tests"
 	@echo ""

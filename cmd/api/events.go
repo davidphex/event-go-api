@@ -9,6 +9,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// @Summary Create a new event
+// @Description Create a new event with the provided details
+// @Tags events
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param event body database.Event true "Event details"
+// @Success 201 {object} database.Event
+// @Failure 400 {object} map[string]string
+// @Failure 401 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/events [post]
 func (app *application) createEvent(c *gin.Context) {
 	var event database.Event
 
@@ -31,6 +43,17 @@ func (app *application) createEvent(c *gin.Context) {
 
 }
 
+// @Summary Get an event by ID
+// @Description Get details of a specific event by its ID
+// @Tags events
+// @Accept json
+// @Produce json
+// @Param id path int true "Event ID"
+// @Success 200 {object} database.Event
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/events/{id} [get]
 func (app *application) getEvent(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -50,6 +73,20 @@ func (app *application) getEvent(c *gin.Context) {
 
 }
 
+// @Summary Update an event
+// @Description Update an existing event with new details
+// @Tags events
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Event ID"
+// @Param event body database.Event true "Updated event details"
+// @Success 200 {object} database.Event
+// @Failure 400 {object} map[string]string
+// @Failure 401 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/events/{id} [put]
 func (app *application) updateEvent(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -95,11 +132,13 @@ func (app *application) updateEvent(c *gin.Context) {
 // getEvents return all events
 //
 // @Summary Get all events
+// @Summary Get all events
 // @Description Retrieve a list of all events
 // @Tags events
 // @Accept json
 // @Produce json
-// @Success 200 {object} []database.Event
+// @Success 200 {array} database.Event
+// @Failure 500 {object} map[string]string
 // @Router /api/v1/events [get]
 func (app *application) getAllEvents(c *gin.Context) {
 	events, err := app.models.Events.GetAll()
@@ -111,6 +150,20 @@ func (app *application) getAllEvents(c *gin.Context) {
 	c.JSON(http.StatusOK, events)
 }
 
+// @Summary Delete an event
+// @Description Delete an event by its ID (only owner can delete)
+// @Tags events
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Event ID"
+// @Success 204 "No Content"
+// @Failure 400 {object} map[string]string
+// @Failure 401 {object} map[string]string
+// @Failure 403 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/events/{id} [delete]
 func (app *application) deleteEvent(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -142,6 +195,21 @@ func (app *application) deleteEvent(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
+// @Summary Add attendee to event
+// @Description Add a user as an attendee to an event
+// @Tags attendees
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Event ID"
+// @Param userId path int true "User ID"
+// @Success 201 {object} database.Attendee
+// @Failure 400 {object} map[string]string
+// @Failure 401 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 409 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/events/{id}/attendees/{userId} [post]
 func (app *application) addAttendeeToEvent(c *gin.Context) {
 	eventId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -196,6 +264,17 @@ func (app *application) addAttendeeToEvent(c *gin.Context) {
 	c.JSON(http.StatusCreated, attendee)
 }
 
+// @Summary Get event attendees
+// @Description Get all attendees for a specific event
+// @Tags attendees
+// @Accept json
+// @Produce json
+// @Param id path int true "Event ID"
+// @Success 200 {array} database.Attendee
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/events/{id}/attendees [get]
 func (app *application) getEventAttendees(c *gin.Context) {
 	eventId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -218,6 +297,20 @@ func (app *application) getEventAttendees(c *gin.Context) {
 	c.JSON(http.StatusOK, attendees)
 }
 
+// @Summary Remove attendee from event
+// @Description Remove a user from an event's attendee list
+// @Tags attendees
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Event ID"
+// @Param userId path int true "User ID"
+// @Success 204 "No Content"
+// @Failure 400 {object} map[string]string
+// @Failure 401 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/events/{id}/attendees/{userId} [delete]
 func (app *application) deleteAttendeeFromEvent(c *gin.Context) {
 	eventId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -269,6 +362,17 @@ func (app *application) deleteAttendeeFromEvent(c *gin.Context) {
 
 }
 
+// @Summary Get events by attendee
+// @Description Get all events that a specific user is attending
+// @Tags attendees
+// @Accept json
+// @Produce json
+// @Param id path int true "User ID"
+// @Success 200 {array} database.Event
+// @Failure 400 {object} map[string]string
+// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
+// @Router /api/v1/attendees/{id}/events [get]
 func (app *application) getEventsByAttendee(c *gin.Context) {
 	userId, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
