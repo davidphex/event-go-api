@@ -126,7 +126,7 @@ func (app *application) addAttendeeToEvent(c *gin.Context) {
 		return
 	}
 
-	userToAdd, err := app.models.Users.Get(userId)
+	userToAdd, err := app.models.Users.GetById(userId)
 	if userToAdd == nil || err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 		return
@@ -196,7 +196,7 @@ func (app *application) deleteAttendeeFromEvent(c *gin.Context) {
 		return
 	}
 
-	userToRemove, err := app.models.Users.Get(userId)
+	userToRemove, err := app.models.Users.GetById(userId)
 	if userToRemove == nil || err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 		return
@@ -229,7 +229,7 @@ func (app *application) getEventsByAttendee(c *gin.Context) {
 		return
 	}
 
-	user, err := app.models.Users.Get(userId)
+	user, err := app.models.Users.GetById(userId)
 	if user == nil || err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 		return
