@@ -34,8 +34,8 @@ func main() {
 	models := database.NewModels(db)
 
 	app := &application{
-		port:      env.GetInt("PORT", 4000),
-		jwtSecret: env.GetString("JWT_SECRET", ""),
+		port:      env.GetInt("PORT", 4000),                         // fallback to 4000 if PORT not set
+		jwtSecret: env.GetString("JWT_SECRET", "super_mega_secret"), // fallback to a default secret if JWT_SECRET not set, do not use in production
 		models:    models,
 	}
 
